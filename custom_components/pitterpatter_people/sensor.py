@@ -1,4 +1,4 @@
-"""The "Slept In" sensors: one for each owner, pets included, on the device Sextant has for them."""
+"""The "Slept In" sensors: one for each owner, pets included, on the device PitterPatter has for them."""
 from homeassistant.components.sensor import SensorEntity
 from homeassistant.core import callback
 from homeassistant.helpers import device_registry as dr
@@ -7,6 +7,8 @@ from homeassistant.helpers.restore_state import RestoreEntity
 
 from . import _parent_entries, engine, handover, link
 from .const import DOMAIN, PARENT, SLEEP, sleep_entity_id
+
+PARALLEL_UPDATES = 0  # nothing here is polled
 
 _ATTRIBUTES = ("night", "floor", "tonight", "minutes")
 
@@ -58,7 +60,7 @@ class Nights:
         new = (sensor := self.sensors.get(slug)) is None
         if new:
             if (device := _device(self._hass, slug)) is None:
-                return   # Sextant makes it with its own sensors of theirs: a later cycle finds it
+                return   # PitterPatter makes it with its own sensors of theirs: a later cycle finds it
             known = link.state(self._hass, person)
             sensor = SleptInSensor(slug, (known.attributes.get("friendly_name") if known else None) or slug, is_pet)
             # Not device_info: a device belongs to one config entry, so that would make a second one.

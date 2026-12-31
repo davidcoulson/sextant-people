@@ -1,11 +1,11 @@
-"""The websocket command. Sextant keeps its schema and the admin check; this does the work.
-A ValueError is a refusal: Sextant sends it to the caller."""
+"""The websocket command. PitterPatter keeps its schema and the admin check; this does the work.
+A ValueError is a refusal: PitterPatter sends it to the caller."""
 from . import link
 from .const import DOMAIN, MAX_PERSON_TRACKERS
 
 
 async def trackers_set(hass, msg) -> dict:
-    """A person's GPS trackers, in the order they are tried when Sextant has lost them."""
+    """A person's GPS trackers, in the order they are tried when PitterPatter has lost them."""
     person = str(msg["person"])
     if not person.startswith("person."):
         raise ValueError("person must be a person.* entity")
@@ -13,8 +13,8 @@ async def trackers_set(hass, msg) -> dict:
     if len(trackers) > MAX_PERSON_TRACKERS:
         # Each is tried in turn and listed on the person's sensor: hundreds would overrun its attributes.
         raise ValueError(f"At most {MAX_PERSON_TRACKERS} trackers per person")
-    if (sextant := link.api()) is None:
-        raise ValueError("Sextant is not running")
+    if (pitterpatter := link.api()) is None:
+        raise ValueError("PitterPatter is not running")
     asked = []
 
     def change(sections) -> None:
@@ -28,7 +28,7 @@ async def trackers_set(hass, msg) -> dict:
             del sections["person_trackers"]
 
     try:
-        await sextant.edit_sections(DOMAIN, change)
+        await pitterpatter.edit_sections(DOMAIN, change)
     except ValueError as err:
         if asked:
             raise

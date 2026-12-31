@@ -1,10 +1,10 @@
-// A person's GPS trackers on the People card (sextant-addons.js, personSections).
+// A person's GPS trackers on the People card (pitterpatter-addons.js, personSections).
 import { register } from "./register.js";
 
 /** The GPS trackers a person does not have yet. */
 function trackerOptions(states, chosen) {
   return Object.values(states)
-    .filter((s) => s.entity_id.startsWith("device_tracker.") && !s.entity_id.endsWith("_sextant") && !chosen.includes(s.entity_id)
+    .filter((s) => s.entity_id.startsWith("device_tracker.") && !s.entity_id.endsWith("_pitterpatter") && !chosen.includes(s.entity_id)
       && (s.attributes?.source_type === "gps" || s.attributes?.latitude != null))
     .map((s) => ({ value: s.entity_id, label: `${s.attributes?.friendly_name || s.entity_id} · ${s.state}` }))
     .sort((a, b) => a.label.localeCompare(b.label));
@@ -16,11 +16,11 @@ function render({ lit: { html, nothing }, ui, host, person }) {
   const states = host.hass?.states || {}, slug = person.slice(7);
   const label = (e) => states[e]?.attributes?.friendly_name || e;
   const own = host.data?.layout?.person_trackers?.[person], chosen = Array.isArray(own) ? own : [];
-  const location = states[`sensor.${slug}_sextant_person_location`] || states[`sensor.${slug}_sextant_pet_location`];
+  const location = states[`sensor.${slug}_pitterpatter_person_location`] || states[`sensor.${slug}_pitterpatter_pet_location`];
   const ignored = Array.isArray(location?.attributes?.gps_ignored) ? location.attributes.gps_ignored : [];
 
   async function set(trackers) {
-    const r = await host.callWS({ type: "sextant/person/trackers/set", person, trackers });
+    const r = await host.callWS({ type: "pitterpatter/person/trackers/set", person, trackers });
     if (r) { ui.toast(host, "Saved; the person's location follows on the next cycle"); host.layoutChanged(); }
   }
 

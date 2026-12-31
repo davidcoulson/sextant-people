@@ -1,0 +1,24 @@
+{
+  "domain": "pitterpatter_people",
+  "name": "PitterPatter: People",
+  "after_dependencies": [
+    "pitterpatter"
+  ],
+  "categories": [
+    "presence_location"
+  ],
+  "codeowners": [
+    "@davidcoulson"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "frontend",
+    "http"
+  ],
+  "documentation": "https://github.com/davidcoulson/pitterpatter",
+  "integration_type": "service",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/davidcoulson/pitterpatter/issues",
+  "single_config_entry": true,
+  "version": "2026.12.31.4"
+}

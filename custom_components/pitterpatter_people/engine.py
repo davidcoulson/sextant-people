@@ -48,8 +48,8 @@ TUNING = [
     }),
     ("Occupancy", "room_force_max_secs", {
         # The night the "slept in" sensor counts: local hours, from start to end (may wrap midnight; equal = off).
-        "sleep_start_hour": ((22.0, float, 0.0, 24.0), None, None),
-        "sleep_end_hour": ((6.0, float, 0.0, 24.0), None, None),
+        "sleep_start_hour": ((22.0, float, 0.0, 24.0), "Slept In: night starts (hour)", "the local hour the night starts that the Slept In sensors count; it may wrap past midnight"),
+        "sleep_end_hour": ((6.0, float, 0.0, 24.0), "Slept In: night ends (hour)", "the local hour that night ends; the same as the start = Slept In off"),
     }),
 ]
 

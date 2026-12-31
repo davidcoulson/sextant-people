@@ -1,0 +1,28 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "PitterPatter: People",
+        "description": "Add PitterPatter: People, which tells when people and pets come, leave and change rooms, uses the GPS of their phones and counts where they slept. It needs PitterPatter, and there is nothing to fill in."
+      }
+    }
+  },
+  "issues": {
+    "needs_missing": {
+      "title": "PitterPatter: People needs {name}",
+      "description": "{name} is not set up, or it is disabled. Install it from the Marketplace if it is not there yet ([its page on GitHub]({url})), then add or enable it under Settings > Devices & services."
+    },
+    "needs_too_old": {
+      "title": "PitterPatter: People needs a newer {name}",
+      "description": "PitterPatter: People needs {name} {minimum} or later. Update it from the Marketplace ([its page on GitHub]({url})). The version there is now: {installed}"
+    },
+    "needs_not_loaded": {
+      "title": "PitterPatter: People needs a restart",
+      "description": "PitterPatter: People needs {name} {minimum} or later, which is downloaded but not running yet. Restart Home Assistant to load it."
+    },
+    "needs_too_new": {
+      "title": "PitterPatter: People needs an update",
+      "description": "{name} {installed} is newer than this version of PitterPatter: People can work with. Update PitterPatter: People from the Marketplace."
+    }
+  }
+}

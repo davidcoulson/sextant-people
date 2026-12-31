@@ -57,7 +57,7 @@ def stationary_zone(zone, attrs=None) -> bool:
     """Whether a tracker's zone is an iCloud3 Stationary Zone: the 100 m
     circle iCloud3 draws round a phone that has stopped somewhere away from
     home, so it can poll it less often. It is a polling device, not a place -
-    nobody wants "StatZon1" as their location - so Sextant reads it as
+    nobody wants "StatZon1" as their location - so PitterPatter reads it as
     not_home and keeps the coordinates. Known by the zone's entity id in the
     tracker's ``in_zones`` (whatever it has been renamed to), or by iCloud3's
     default name when the tracker carries no list."""
@@ -117,7 +117,7 @@ def usable_gps(get_state, layout, person, now, stale_secs=GPS_STALE_SECS, fixes=
 
     ``fixes`` (entity -> (place, when, the fix), kept by the caller from cycle
     to cycle) does two things. It times each fix: a source gets ``fix_at``,
-    when its zone or coordinates last changed while Sextant was watching, None
+    when its zone or coordinates last changed while PitterPatter was watching, None
     for the fix it started with. Home Assistant's own times will not do for
     telling which of two sources has the newer word (choose_gps): a restart
     stamps every state as new, a battery level moves last_updated, and a
@@ -195,12 +195,12 @@ def visit_attrs(v) -> dict:
 def visit_events(before, after, pets=()) -> list:
     """The bus events one cycle's visits make: ``[(event_type, data)]``.
 
-    ``sextant_person_arrived`` / ``sextant_person_left`` when a person's
-    tracker changes side, ``sextant_first_arrived`` when that fills an empty
-    house and ``sextant_everyone_left`` when it empties it. "Everyone" is
+    ``pitterpatter_person_arrived`` / ``pitterpatter_person_left`` when a person's
+    tracker changes side, ``pitterpatter_first_arrived`` when that fills an empty
+    house and ``pitterpatter_everyone_left`` when it empties it. "Everyone" is
     whoever was home: someone away for the term never holds it up. A person
     with no visit before (new, or a first start) makes no event, so nothing
-    fires for the state Sextant merely found. Pets never count.
+    fires for the state PitterPatter merely found. Pets never count.
     """
     def is_home(v):
         return isinstance(v, dict) and valid_time(v.get("arrived")) is not None
@@ -212,18 +212,18 @@ def visit_events(before, after, pets=()) -> list:
     left = [p for p in people if p in home_before and not is_home(after[p])]
     out = []
     for p in arrived:
-        out.append(("sextant_person_arrived", {"person": p, "source": after[p].get("via"),
+        out.append(("pitterpatter_person_arrived", {"person": p, "source": after[p].get("via"),
                                                "time": visit_attrs(after[p])["arrived_at"], "people_home": home_now}))
     for p in left:
-        out.append(("sextant_person_left", {"person": p, "source": before[p].get("via"),
+        out.append(("pitterpatter_person_left", {"person": p, "source": before[p].get("via"),
                                             "time": visit_attrs(after[p])["departed_at"], "people_home": home_now}))
     if arrived and not home_before:
         first = min(arrived, key=lambda p: after[p]["arrived"])
-        out.append(("sextant_first_arrived", {"person": first, "source": after[first].get("via"),
+        out.append(("pitterpatter_first_arrived", {"person": first, "source": after[first].get("via"),
                                               "time": visit_attrs(after[first])["arrived_at"]}))
     if left and not home_now:
         last = max(left, key=lambda p: valid_time(after[p].get("departed")) or 0.0)
-        out.append(("sextant_everyone_left", {"person": last, "source": before[last].get("via"),
+        out.append(("pitterpatter_everyone_left", {"person": last, "source": before[last].get("via"),
                                               "time": visit_attrs(after[last])["departed_at"]}))
     return out
 
@@ -248,7 +248,7 @@ def early_arrivals(before, after, since, sources=("ble", "gps")):
 
 
 def room_changes(baseline, pending, now, pets=()):
-    """``(baseline, pending, events)`` for ``sextant_person_room_changed``.
+    """``(baseline, pending, events)`` for ``pitterpatter_person_room_changed``.
 
     ``now`` maps a person to ``(room, floor)`` while a sensor puts them in a
     room (None otherwise). A new place must read the same on two cycles in a
@@ -267,7 +267,7 @@ def room_changes(baseline, pending, now, pets=()):
         elif pending.get(p) == place:
             base[p] = place
             if old and place:
-                out.append(("sextant_person_room_changed", {"person": p, "from_room": old[0], "from_floor": old[1],
+                out.append(("pitterpatter_person_room_changed", {"person": p, "from_room": old[0], "from_floor": old[1],
                                                              "room": place[0], "floor": place[1]}))
         else:
             base[p], pend[p] = old, place
