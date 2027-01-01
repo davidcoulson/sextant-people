@@ -15,7 +15,7 @@ from homeassistant.exceptions import ConfigEntryNotReady
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 
-from . import commands, engine, handover, link, requires, resources
+from . import commands, engine, handover, link, requires, resources, sleep
 from .const import DOMAIN, INTERFACES, MIN_PITTERPATTER, PARENT, PARENT_NAME, PARENT_URL
 
 _LOGGER = logging.getLogger(__name__)
@@ -170,17 +170,9 @@ async def async_unload_entry(hass, entry) -> bool:
 async def async_remove_entry(hass, entry) -> None:
     """Drop its notice, which one removed while it waited would leave until a restart, and give the sensors back."""
     ir.async_delete_issue(hass, DOMAIN, f"needs_{PARENT}")
-    # Home Assistant removes the entry whatever its unload said, and the registry does not move a loaded entity.
-    # A step that fails must not skip the hand-back: Home Assistant deletes what is still this entry's afterwards.
-    if DOMAIN in hass.data:
+    if DOMAIN in hass.data:   # its unload was refused
         try:
             _stop(hass)
         except Exception:
             _LOGGER.exception("Could not stop People while removing it")
-    for sensor in list((hass.data.pop(f"{DOMAIN}_sensors", None) or {}).values()):
-        try:
-            if sensor.hass is not None:   # one disabled was never added
-                await sensor.async_remove()
-        except Exception:
-            _LOGGER.exception("Could not remove a Slept In sensor cleanly")
-    handover.give_back(hass)
+    await sleep.give_back(hass)

@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "PitterPatter: People",
-        "description": "Add PitterPatter: People, which tells when people and pets come, leave and change rooms, uses the GPS of their phones and counts where they slept. It needs PitterPatter, and there is nothing to fill in."
+        "description": "Add PitterPatter: People, which tells when people and pets come, leave and change rooms, uses the GPS of their phones and counts where the people slept. It needs PitterPatter, and there is nothing to fill in."
       }
     }
   },

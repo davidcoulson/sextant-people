@@ -11,6 +11,8 @@ INTERFACES = (1,)
 # As the core has them (ws.py, and the unique ids in its sensor.py).
 MAX_PERSON_TRACKERS = 20
 SLEEP = "pitterpatter_person_sleep"
+# Whose "Slept In" sensors are made here (sensor.py), and who makes the others.
+PETS, OTHER = False, "pitterpatter_pets"
 
 
 def sleep_entity_id(slug: str, is_pet: bool) -> str:

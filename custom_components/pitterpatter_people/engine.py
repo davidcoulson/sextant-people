@@ -1,5 +1,5 @@
 """The people part of the engine: the GPS evidence, asking a phone where it is, the arrivals, departures and room changes
-told on the bus, and the night's tally (the rules are in people.py). Where a person is stays the core's.
+told on the bus, and the people's nights (the rules are in people.py and sleep.py). Where a person is stays the core's.
 
 _event_visits, _settles, _event_places and _place_pending are rebound here."""
 import functools
@@ -12,6 +12,7 @@ from homeassistant.util import slugify
 
 from . import link
 from . import people
+from . import sleep
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -65,7 +66,7 @@ _settles = None
 # person -> (room, floor) as the events last saw it, and a change that has not lasted yet (people.room_changes).
 _event_places = {}
 _place_pending = {}
-# person -> the night's time in each room (people.sleep_tally), kept over a restart.
+# person -> the night's time in each room (sleep.sleep_tally), kept over a restart.
 _person_sleep = {}
 
 
@@ -102,14 +103,18 @@ def ask(hass, layout, person, presence, placed, last_heard) -> bool:
 
 
 def rest(hass, layout, person, place, is_pet, now) -> None:
-    _person_sleep[person] = people.sleep_tally(_person_sleep.get(person), place, now, dt_util.get_default_time_zone(),
-                                               link.tuning(layout, "sleep_start_hour"), link.tuning(layout, "sleep_end_hour"))
+    if is_pet:
+        return   # an older PitterPatter asks; theirs is PitterPatter: Pets'
+    _person_sleep[person] = sleep.sleep_tally(_person_sleep.get(person), place, now, dt_util.get_default_time_zone(),
+                                              link.tuning(layout, "sleep_start_hour"), link.tuning(layout, "sleep_end_hour"))
     if nights is not None:
-        nights.show(person, is_pet, *people.sleep_state(_person_sleep[person]))
+        nights.show(person, *sleep.sleep_state(_person_sleep[person]))
 
 
 def events(hass, visits, places, pets, now) -> None:
     global _event_visits, _event_places, _place_pending
+    if nights is not None:
+        nights.leave(pets)
     if now >= _settles:
         for event, data in people.visit_events(_event_visits, visits, pets):
             hass.bus.async_fire(event, data)

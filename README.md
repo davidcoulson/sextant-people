@@ -10,8 +10,9 @@ pets and things are, in Home Assistant.
 - **GPS:** a person whom Bluetooth and Wi-Fi have lost is placed by the GPS
   trackers picked for them on the Household page, and their phone is asked where it
   is when they go quiet.
-- **Slept In:** a sensor for each person and pet, with the room they spent most
-  of the night in.
+- **Slept In:** a sensor for each person, with the room they spent most of the
+  night in. A pet's comes from
+  [PitterPatter: Pets](https://github.com/davidcoulson/pitterpatter-pets).
 
 PitterPatter itself gives each owner of a thing their location, room and floor
 sensors and a tracker ([People](https://github.com/davidcoulson/pitterpatter/blob/main/docs/automation.md#people)). Without this add-on
@@ -35,7 +36,7 @@ Bluetooth and Wi-Fi alone say who is home, and someone both have lost is `away`
 4. Refresh the browser.
 
 The picked trackers, the settings and the nights so far are the ones PitterPatter
-already has. The Slept In sensors move over with their names and history.
+already has. The people's Slept In sensors move over with their names and history.
 
 ## GPS
 
@@ -148,7 +149,7 @@ PitterPatter's own events, for rooms and the layout, are in
 
 ## Slept In
 
-`sensor.<person>_pitterpatter_person_sleep` (and `sensor.<pet>_pitterpatter_pet_sleep`),
+`sensor.<person>_pitterpatter_person_sleep`, one for each person,
 named "Slept In", is the room they spent most of the night in, 22:00 to 06:00 by
 default (`sleep_start_hour`, `sleep_end_hour`; equal hours switch it off). It
 reads `unknown` when there was no such room.
@@ -161,6 +162,14 @@ reads `unknown` when there was no such room.
 | `tonight` | `true` while it is still counting |
 
 It keeps last night's answer through the day and starts again at 22:00.
+
+A pet has none here: [PitterPatter: Pets](https://github.com/davidcoulson/pitterpatter-pets)
+makes it. Pets' sensors that an earlier version of this add-on made stay listed as
+no longer provided until you install that one, which takes them over with their names and
+history, or delete them. An owner that changes from pet to person, or back, keeps
+the sensor when both add-ons are there: it moves to the other within a minute and its
+entity id follows, unless you renamed it. A pet that becomes a person may read `unknown`
+until the next night.
 
 ## Settings
 
